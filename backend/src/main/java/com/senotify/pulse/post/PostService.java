@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,14 +27,16 @@ public class PostService {
     private final SocialRepository graph;
     private final OutboxWriter outbox;
     private final MediaRepository media;
+    private final MeterRegistry meters;
 
     PostService(PostRepository posts, UserRepository users, SocialRepository graph, OutboxWriter outbox,
-                MediaRepository media) {
+                MediaRepository media, MeterRegistry meters) {
         this.posts = posts;
         this.users = users;
         this.graph = graph;
         this.outbox = outbox;
         this.media = media;
+        this.meters = meters;
     }
 
     static final int MAX_MEDIA = 4;
@@ -68,6 +71,7 @@ public class PostService {
         payload.put("authorId", viewer);
         payload.put("replyToId", parentId);
         outbox.append("post", id, "PostCreated", payload);
+        meters.counter("pulse.posts.created", "kind", parentId == null ? "post" : "reply").increment();
         return get(id, viewer);
     }
 

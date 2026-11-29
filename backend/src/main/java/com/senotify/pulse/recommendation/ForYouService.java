@@ -5,6 +5,8 @@ import com.senotify.pulse.common.ApiException;
 import com.senotify.pulse.common.PageParams;
 import com.senotify.pulse.post.PostService;
 import com.senotify.pulse.post.PostView;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 import java.util.List;
@@ -40,14 +42,23 @@ class ForYouService {
     private final ForYouPipeline pipeline;
     private final FeedSnapshotStore snapshots;
     private final PostService posts;
+    private final Timer pageLatency;
 
-    ForYouService(ForYouPipeline pipeline, FeedSnapshotStore snapshots, PostService posts) {
+    ForYouService(ForYouPipeline pipeline, FeedSnapshotStore snapshots, PostService posts, MeterRegistry meters) {
         this.pipeline = pipeline;
         this.snapshots = snapshots;
         this.posts = posts;
+        this.pageLatency = Timer.builder("pulse.foryou.page.latency")
+                .description("Time to build one For You page, including ranking on a cache miss")
+                .publishPercentileHistogram()
+                .register(meters);
     }
 
     ForYouPage page(long viewer, String rawCursor, Integer limit, boolean explain) {
+        return pageLatency.record(() -> buildPage(viewer, rawCursor, limit, explain));
+    }
+
+    private ForYouPage buildPage(long viewer, String rawCursor, Integer limit, boolean explain) {
         int size = PageParams.of(null, limit).limit();
         Cursor cursor = rawCursor == null || rawCursor.isBlank() ? new Cursor(newToken(), 0) : parse(rawCursor);
 

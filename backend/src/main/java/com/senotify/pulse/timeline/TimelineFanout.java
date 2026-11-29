@@ -2,6 +2,8 @@ package com.senotify.pulse.timeline;
 
 import com.senotify.pulse.common.outbox.OutboxEvent;
 import com.senotify.pulse.common.outbox.OutboxEventHandler;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
@@ -22,11 +24,14 @@ class TimelineFanout implements OutboxEventHandler {
     private final TimelineStore store;
     private final TimelineRepository repository;
     private final TimelineProperties properties;
+    private final Counter fanoutWrites;
 
-    TimelineFanout(TimelineStore store, TimelineRepository repository, TimelineProperties properties) {
+    TimelineFanout(TimelineStore store, TimelineRepository repository, TimelineProperties properties,
+                   MeterRegistry meters) {
         this.store = store;
         this.repository = repository;
         this.properties = properties;
+        this.fanoutWrites = meters.counter("pulse.timeline.fanout.writes");
     }
 
     @Override
@@ -59,11 +64,13 @@ class TimelineFanout implements OutboxEventHandler {
     private void fanOut(TimelineEntry entry) {
         List<TimelineEntry> one = List.of(entry);
         store.addIfPresent(entry.authorId(), one);
+        fanoutWrites.increment();
         if (isHighReach(entry.authorId())) {
             return;
         }
         for (long follower : repository.followerIds(entry.authorId())) {
             store.addIfPresent(follower, one);
+            fanoutWrites.increment();
         }
     }
 

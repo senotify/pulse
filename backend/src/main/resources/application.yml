@@ -73,10 +73,14 @@ pulse:
       content-affinity: 0.8
 
 management:
+  # Unset by default (actuator shares the API port, where /actuator/prometheus is blocked).
+  # Set PULSE_MANAGEMENT_PORT to serve metrics on a separate, unpublished port; health moves with it.
+  server:
+    port: ${PULSE_MANAGEMENT_PORT:}
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       probes:
