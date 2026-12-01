@@ -205,6 +205,8 @@ Rate limits (Redis fixed windows, configured under `pulse.ratelimit`; `PULSE_RAT
 
 Metrics: Micrometer exposes Prometheus text at `/actuator/prometheus`, with the JVM, HTTP and datasource defaults plus `pulse.posts.created{kind=post|reply}`, `pulse.timeline.fanout.writes` (timeline writes per post or repost) and the `pulse.foryou.page.latency` timer (histogram). The endpoint is closed on the public API port (401/403). Set `PULSE_MANAGEMENT_PORT` to serve actuator, metrics included, on a separate port that is not published, and scrape that; health checks then move to that port too, so leave it unset in production until the compose health check is updated.
 
+Logging: every request gets an id, taken from a well-formed incoming `X-Request-Id` header (letters, digits, `.`, `_`, `-`, up to 64 characters) or generated, returned in the `X-Request-Id` response header and attached to log lines as the `requestId` MDC field. Locally logs are plain text with the id in brackets. The `prod` profile (`SPRING_PROFILES_ACTIVE=prod`, set in the backend image; the dev `docker-compose.yml` resets it) writes one JSON object per line (Logstash format) with MDC fields included.
+
 Blocks hide content in both directions and prevent follows, likes, replies and reposts. Mutes hide an author from the Following timeline. Every state change writes a domain event to `outbox_events` in the same transaction. Notifications are built from those events by an idempotent outbox handler (never for your own actions, and a reply that also mentions its recipient produces one notification).
 
 ## References

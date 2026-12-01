@@ -1,0 +1,6 @@
+# Activated with SPRING_PROFILES_ACTIVE=prod (set in the backend Dockerfile).
+# One JSON object per line on stdout; MDC entries such as requestId become fields.
+logging:
+  structured:
+    format:
+      console: logstash

@@ -14,5 +14,7 @@ WORKDIR /app
 COPY --from=build /app.jar app.jar
 EXPOSE 8080
 # Sized for a small shared VPS; override with JAVA_OPTS.
+# JSON logs by default in the image; docker-compose.yml (dev) overrides this for plain logs.
+ENV SPRING_PROFILES_ACTIVE=prod
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC"
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

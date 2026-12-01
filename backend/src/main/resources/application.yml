@@ -72,6 +72,11 @@ pulse:
       author-reputation: 0.3
       content-affinity: 0.8
 
+logging:
+  pattern:
+    # Plain local logs; the prod profile switches to JSON. requestId is empty outside requests.
+    level: "%5p [%X{requestId:-}]"
+
 management:
   # Unset by default (actuator shares the API port, where /actuator/prometheus is blocked).
   # Set PULSE_MANAGEMENT_PORT to serve metrics on a separate, unpublished port; health moves with it.

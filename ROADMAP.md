@@ -36,8 +36,8 @@ tested commits. Tick the box (`- [x]`) in the same commit that finishes the item
 - [x] **Metrics**: Micrometer Prometheus registry, `/actuator/prometheus` (not exposed publicly:
       bind to a management port or restrict in security config), custom counters for posts
       created, fan-out writes and For You latency. (done 2026-11-29)
-- [ ] **Structured logs**: JSON logging in the `prod` profile with request ids propagated through
-      MDC; plain logs locally.
+- [x] **Structured logs**: JSON logging in the `prod` profile with request ids propagated through
+      MDC; plain logs locally. (done 2026-12-01)
 
 ## Toward microservices (dev only, production unchanged)
 
