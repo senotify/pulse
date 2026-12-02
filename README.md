@@ -92,6 +92,7 @@ pulse/
 ├── backend/                Spring Boot API and bounded modules
 ├── frontend/               React single-page app
 ├── docs/                   API and scale-out architecture
+├── contracts/events/       versioned JSON Schemas for outbox events
 ├── deploy/                 compact production Compose deployment
 ├── loadtest/               k6 scenarios
 └── .github/workflows/      CI build, test, image publishing and opt-in deploy
@@ -208,6 +209,10 @@ Metrics: Micrometer exposes Prometheus text at `/actuator/prometheus`, with the 
 Logging: every request gets an id, taken from a well-formed incoming `X-Request-Id` header (letters, digits, `.`, `_`, `-`, up to 64 characters) or generated, returned in the `X-Request-Id` response header and attached to log lines as the `requestId` MDC field. Locally logs are plain text with the id in brackets. The `prod` profile (`SPRING_PROFILES_ACTIVE=prod`, set in the backend image; the dev `docker-compose.yml` resets it) writes one JSON object per line (Logstash format) with MDC fields included.
 
 Blocks hide content in both directions and prevent follows, likes, replies and reposts. Mutes hide an author from the Following timeline. Every state change writes a domain event to `outbox_events` in the same transaction. Notifications are built from those events by an idempotent outbox handler (never for your own actions, and a reply that also mentions its recipient produces one notification).
+
+## Event contracts
+
+Every event written through `OutboxWriter.append` has a JSON Schema in `contracts/events/` (`<EventType>.v1.json`, draft 2020-12; see its README for the versioning rules). `OutboxEventContractsTest` fails when an appended event has no schema, a schema has no producer, or a real payload does not validate.
 
 ## References
 
