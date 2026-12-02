@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/UserUnfollowed.v1.json",
+  "title": "UserUnfollowed v1",
+  "description": "A user stopped following another user. Aggregate type: user.",
+  "x-aggregateType": "user",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "followerId": {
+      "type": "integer",
+      "description": "Follower.",
+      "minimum": 1
+    },
+    "followeeId": {
+      "type": "integer",
+      "description": "User that was followed.",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "followerId",
+    "followeeId"
+  ],
+  "additionalProperties": false
+}

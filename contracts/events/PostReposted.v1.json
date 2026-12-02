@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/PostReposted.v1.json",
+  "title": "PostReposted v1",
+  "description": "A user reposted a post. Aggregate type: post.",
+  "x-aggregateType": "post",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "postId": {
+      "type": "integer",
+      "description": "The repost itself.",
+      "minimum": 1
+    },
+    "originalId": {
+      "type": "integer",
+      "description": "Post that was reposted.",
+      "minimum": 1
+    },
+    "userId": {
+      "type": "integer",
+      "description": "Reposting user.",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "postId",
+    "originalId",
+    "userId"
+  ],
+  "additionalProperties": false
+}

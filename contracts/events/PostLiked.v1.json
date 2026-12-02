@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/PostLiked.v1.json",
+  "title": "PostLiked v1",
+  "description": "A user liked a post. Aggregate type: post.",
+  "x-aggregateType": "post",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "postId": {
+      "type": "integer",
+      "description": "Liked post.",
+      "minimum": 1
+    },
+    "userId": {
+      "type": "integer",
+      "description": "Liking user.",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "postId",
+    "userId"
+  ],
+  "additionalProperties": false
+}

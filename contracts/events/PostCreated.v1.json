@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/PostCreated.v1.json",
+  "title": "PostCreated v1",
+  "description": "A post or reply was created. Aggregate type: post.",
+  "x-aggregateType": "post",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "postId": {
+      "type": "integer",
+      "description": "New post.",
+      "minimum": 1
+    },
+    "authorId": {
+      "type": "integer",
+      "description": "Author.",
+      "minimum": 1
+    },
+    "replyToId": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Parent post for a reply, otherwise null."
+    }
+  },
+  "required": [
+    "postId",
+    "authorId",
+    "replyToId"
+  ],
+  "additionalProperties": false
+}

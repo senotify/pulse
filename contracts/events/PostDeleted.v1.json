@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/PostDeleted.v1.json",
+  "title": "PostDeleted v1",
+  "description": "A post or repost was deleted. Aggregate type: post.",
+  "x-aggregateType": "post",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "postId": {
+      "type": "integer",
+      "description": "Deleted post (or repost).",
+      "minimum": 1
+    },
+    "authorId": {
+      "type": "integer",
+      "description": "Author of the deleted post.",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "postId",
+    "authorId"
+  ],
+  "additionalProperties": false
+}

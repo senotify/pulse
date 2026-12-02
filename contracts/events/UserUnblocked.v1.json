@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/UserUnblocked.v1.json",
+  "title": "UserUnblocked v1",
+  "description": "A user unblocked another user. Aggregate type: user.",
+  "x-aggregateType": "user",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "blockerId": {
+      "type": "integer",
+      "description": "Blocking user.",
+      "minimum": 1
+    },
+    "blockedId": {
+      "type": "integer",
+      "description": "Unblocked user.",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "blockerId",
+    "blockedId"
+  ],
+  "additionalProperties": false
+}

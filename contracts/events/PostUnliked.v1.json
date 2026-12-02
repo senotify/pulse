@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/PostUnliked.v1.json",
+  "title": "PostUnliked v1",
+  "description": "A user removed a like. Aggregate type: post.",
+  "x-aggregateType": "post",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "postId": {
+      "type": "integer",
+      "description": "Post.",
+      "minimum": 1
+    },
+    "userId": {
+      "type": "integer",
+      "description": "User who removed the like.",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "postId",
+    "userId"
+  ],
+  "additionalProperties": false
+}

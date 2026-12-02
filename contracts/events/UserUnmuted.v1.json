@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/UserUnmuted.v1.json",
+  "title": "UserUnmuted v1",
+  "description": "A user unmuted another user. Aggregate type: user.",
+  "x-aggregateType": "user",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "muterId": {
+      "type": "integer",
+      "description": "Muting user.",
+      "minimum": 1
+    },
+    "mutedId": {
+      "type": "integer",
+      "description": "Unmuted user.",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "muterId",
+    "mutedId"
+  ],
+  "additionalProperties": false
+}

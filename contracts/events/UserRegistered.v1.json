@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.senotify.com/contracts/events/UserRegistered.v1.json",
+  "title": "UserRegistered v1",
+  "description": "A new account was registered. Aggregate type: user.",
+  "x-aggregateType": "user",
+  "x-version": 1,
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "integer",
+      "description": "Snowflake id of the new user.",
+      "minimum": 1
+    },
+    "username": {
+      "type": "string",
+      "description": "Handle chosen at registration."
+    }
+  },
+  "required": [
+    "userId",
+    "username"
+  ],
+  "additionalProperties": false
+}
