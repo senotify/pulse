@@ -12,8 +12,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * In-process outbox relay: reads due events in id order and hands them to every handler that
- * subscribes to the type. A failure backs the event off exponentially (2^attempts seconds, capped
+ * In-process outbox relay: reads due events in id order and hands them to the configured
+ * {@link EventPublisher}. A failure backs the event off exponentially (2^attempts seconds, capped
  * at 10 minutes) and after {@link #MAX_ATTEMPTS} the event is dead-lettered.
  *
  * <p>Runs on a single instance. Several instances would need {@code FOR UPDATE SKIP LOCKED};
@@ -33,13 +33,13 @@ public class OutboxRelay {
 
     private final JdbcClient jdbc;
     private final ObjectMapper mapper;
-    private final List<OutboxEventHandler> handlers;
+    private final EventPublisher publisher;
     private final Clock clock = Clock.systemUTC();
 
-    public OutboxRelay(JdbcClient jdbc, ObjectMapper mapper, List<OutboxEventHandler> handlers) {
+    public OutboxRelay(JdbcClient jdbc, ObjectMapper mapper, EventPublisher publisher) {
         this.jdbc = jdbc;
         this.mapper = mapper;
-        this.handlers = handlers;
+        this.publisher = publisher;
     }
 
     /** Delivers every event that is currently due. Returns the number of events processed. */
@@ -80,11 +80,7 @@ public class OutboxRelay {
         try {
             OutboxEvent event = new OutboxEvent(row.id(), row.aggregateType(), row.aggregateId(), row.eventType(),
                     mapper.readTree(row.payload()), row.attempts());
-            for (OutboxEventHandler handler : handlers) {
-                if (handler.eventTypes().contains(event.eventType())) {
-                    handler.handle(event);
-                }
-            }
+            publisher.publish(event);
             jdbc.sql("UPDATE outbox_events SET published_at = :now, last_error = NULL WHERE id = :id")
                     .param("now", now())
                     .param("id", row.id())
