@@ -43,10 +43,10 @@ tested commits. Tick the box (`- [x]`) in the same commit that finishes the item
 
 - [x] **Event contracts**: versioned JSON Schemas for every outbox event in `contracts/events/`,
       plus a test asserting each `OutboxWriter.append` payload validates against its schema. (done 2026-12-02)
-- [ ] **Pluggable outbox publisher**: an `EventPublisher` interface with the current in-process
+- [x] **Pluggable outbox publisher**: an `EventPublisher` interface with the current in-process
       dispatcher (default) and a Kafka implementation enabled by `pulse.events.transport=kafka`.
       Add Redpanda to the dev compose under a `services` profile. Unit-test the in-process path;
-      the Kafka path compiles and is documented.
+      the Kafka path compiles and is documented. (done 2026-12-03)
 - [ ] **Gradle multi-project**: move the API to `backend/api`, add `backend/shared` for event
       records and contracts. No behaviour change; all tests still pass.
 - [ ] **timeline-service**: a new Spring Boot app in `backend/timeline-service` that consumes

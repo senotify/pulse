@@ -214,6 +214,15 @@ Blocks hide content in both directions and prevent follows, likes, replies and r
 
 Every event written through `OutboxWriter.append` has a JSON Schema in `contracts/events/` (`<EventType>.v1.json`, draft 2020-12; see its README for the versioning rules). `OutboxEventContractsTest` fails when an appended event has no schema, a schema has no producer, or a real payload does not validate.
 
+## Event transport
+
+`OutboxRelay` hands each due event to an `EventPublisher`; the relay keeps ordering, backoff and dead-lettering whichever transport is used. `pulse.events.transport` (env `PULSE_EVENTS_TRANSPORT`) selects it:
+
+- `in-process` (default, used in production): `InProcessEventPublisher` calls the `OutboxEventHandler` beans inside the API JVM (timeline fan-out, notifications, engagement).
+- `kafka`: `KafkaEventPublisher` sends the JSON payload to topic `pulse.<aggregateType>` (prefix: `pulse.events.kafka.topic-prefix`), keyed by aggregate id, with `event-type` and `event-id` headers, waiting for acks from all replicas. Broker address: `pulse.events.kafka.bootstrap-servers` (`PULSE_KAFKA_BOOTSTRAP`). In this mode the in-process handlers do not run; consumers (the future timeline and notification services) must deduplicate on `event-id`.
+
+For local experiments start Redpanda with `docker compose --profile services up -d redpanda` and run the API with `PULSE_EVENTS_TRANSPORT=kafka PULSE_KAFKA_BOOTSTRAP=localhost:19092`. The Kafka path is covered by a unit test against Kafka's `MockProducer`; it has not been run against a live broker in CI. Production compose does not set the variable, so it stays in-process.
+
 ## References
 
 - [X Recommendation Algorithm repository](https://github.com/twitter/the-algorithm), especially [`home-mixer`](https://github.com/twitter/the-algorithm/tree/main/home-mixer)

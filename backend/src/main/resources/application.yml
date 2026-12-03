@@ -26,6 +26,13 @@ spring:
       enabled: true
 
 pulse:
+  events:
+    # in-process (default): handlers run inside this JVM. kafka: publish outbox events to Kafka.
+    transport: ${PULSE_EVENTS_TRANSPORT:in-process}
+    kafka:
+      bootstrap-servers: ${PULSE_KAFKA_BOOTSTRAP:localhost:9092}
+      topic-prefix: pulse.
+      send-timeout-ms: 10000
   jwt:
     # Must be at least 32 bytes. Override with PULSE_JWT_SECRET outside local development.
     secret: ${PULSE_JWT_SECRET:local-dev-only-secret-change-me-0123456789}
