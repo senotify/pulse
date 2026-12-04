@@ -1,1 +1,3 @@
-rootProject.name = "pulse-api"
+rootProject.name = "pulse"
+
+include("shared", "api")

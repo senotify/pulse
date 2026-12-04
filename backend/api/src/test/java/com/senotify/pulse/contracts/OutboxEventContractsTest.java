@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @ActiveProfiles("test")
 class OutboxEventContractsTest {
 
-    private static final Path CONTRACTS = Path.of("..", "contracts", "events");
+    private static final Path CONTRACTS = Path.of("..", "..", "contracts", "events");
     private static final Path SOURCES = Path.of("src", "main", "java");
     private static final Pattern APPEND = Pattern.compile("outbox\\s*\\.append\\(\\s*\"(\\w+)\"\\s*,[^,]+,\\s*\"(\\w+)\"");
     private static final Pattern FILE = Pattern.compile("(\\w+)\\.v(\\d+)\\.json");

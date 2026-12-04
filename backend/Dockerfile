@@ -2,10 +2,13 @@
 FROM gradle:8.14-jdk21 AS build
 WORKDIR /src
 COPY settings.gradle.kts build.gradle.kts ./
+COPY shared/build.gradle.kts shared/
+COPY api/build.gradle.kts api/
 RUN --mount=type=cache,target=/home/gradle/.gradle gradle dependencies --no-daemon -q > /dev/null
-COPY src ./src
-RUN --mount=type=cache,target=/home/gradle/.gradle gradle bootJar --no-daemon -x test \
-    && cp build/libs/pulse-api-*.jar /app.jar
+COPY shared/src shared/src
+COPY api/src api/src
+RUN --mount=type=cache,target=/home/gradle/.gradle gradle :api:bootJar --no-daemon -x test \
+    && cp api/build/libs/pulse-api-*.jar /app.jar
 
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S pulse && adduser -S pulse -G pulse

@@ -41,7 +41,7 @@ Gateway ───── Identity Service ─── PostgreSQL shard
 
 ## Recommendation design
 
-The `For You` feed (`GET /api/timeline/for-you`) follows the stages of X's public `home-mixer` pipeline. Each stage is a separate class in `backend/.../recommendation/`:
+The `For You` feed (`GET /api/timeline/for-you`) follows the stages of X's public `home-mixer` pipeline. Each stage is a separate class in `backend/api/.../recommendation/`:
 
 ```text
 CandidateSource ×4 ──► merge by post ──► filter ──► FeatureHydrator ──► Ranker ──► FeedMixer ──► snapshot ──► page
@@ -89,7 +89,9 @@ The current production host has 2 vCPUs and 4 GB RAM and already hosts multiple 
 
 ```text
 pulse/
-├── backend/                Spring Boot API and bounded modules
+├── backend/                Gradle multi-project build
+│   ├── api/                Spring Boot API and bounded modules
+│   └── shared/             Event records shared with future services
 ├── frontend/               React single-page app
 ├── docs/                   API and scale-out architecture
 ├── contracts/events/       versioned JSON Schemas for outbox events
@@ -130,7 +132,7 @@ cd frontend && npm install && PULSE_API_TARGET=http://localhost:8081 npm run dev
 npm run typecheck && npm test
 ```
 
-With a local JDK 21, `cd backend && ./gradlew test` and `./gradlew bootRun` work too.
+With a local JDK 21, `cd backend && ./gradlew test` and `./gradlew :api:bootRun` work too.
 
 ## Web app (step 5)
 

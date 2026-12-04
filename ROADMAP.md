@@ -47,8 +47,8 @@ tested commits. Tick the box (`- [x]`) in the same commit that finishes the item
       dispatcher (default) and a Kafka implementation enabled by `pulse.events.transport=kafka`.
       Add Redpanda to the dev compose under a `services` profile. Unit-test the in-process path;
       the Kafka path compiles and is documented. (done 2026-12-03)
-- [ ] **Gradle multi-project**: move the API to `backend/api`, add `backend/shared` for event
-      records and contracts. No behaviour change; all tests still pass.
+- [x] **Gradle multi-project**: move the API to `backend/api`, add `backend/shared` for event
+      records and contracts. No behaviour change; all tests still pass. (done 2026-12-04)
 - [ ] **timeline-service**: a new Spring Boot app in `backend/timeline-service` that consumes
       post and follow events from Kafka and owns the Redis timelines, reusing the fan-out logic.
       The monolith keeps in-process fan-out unless `pulse.timeline.mode=remote`. Tests for the
