@@ -4,6 +4,7 @@ WORKDIR /src
 COPY settings.gradle.kts build.gradle.kts ./
 COPY shared/build.gradle.kts shared/
 COPY api/build.gradle.kts api/
+COPY timeline-service/build.gradle.kts timeline-service/
 RUN --mount=type=cache,target=/home/gradle/.gradle gradle dependencies --no-daemon -q > /dev/null
 COPY shared/src shared/src
 COPY api/src api/src

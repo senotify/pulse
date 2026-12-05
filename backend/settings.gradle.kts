@@ -1,3 +1,3 @@
 rootProject.name = "pulse"
 
-include("shared", "api")
+include("shared", "api", "timeline-service")

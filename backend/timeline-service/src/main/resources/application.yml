@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: pulse-timeline-service
+  datasource:
+    url: ${PULSE_DB_URL:jdbc:postgresql://localhost:5432/pulse}
+    username: ${PULSE_DB_USER:pulse}
+    password: ${PULSE_DB_PASSWORD:pulse}
+    hikari:
+      maximum-pool-size: ${PULSE_DB_POOL:4}
+  data:
+    redis:
+      host: ${PULSE_REDIS_HOST:localhost}
+      port: ${PULSE_REDIS_PORT:6379}
+      timeout: 2s
+
+server:
+  port: ${PULSE_TIMELINE_PORT:8081}
+
+pulse:
+  timeline:
+    # Keep these equal to the API's pulse.timeline settings: both sides must agree on capacity and
+    # on which authors are merged at read time.
+    capacity: 800
+    fanout-threshold: 5000
+    follow-backfill: 50
+    idle-ttl: P7D
+    consumer:
+      enabled: ${PULSE_TIMELINE_CONSUMER_ENABLED:true}
+      bootstrap-servers: ${PULSE_KAFKA_BOOTSTRAP:localhost:19092}
+      group-id: pulse-timeline
+      topic-prefix: pulse.
+      retry-backoff: PT2S
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+# Dev-only image for the timeline service (compose profile "services"); not part of the production deploy.
+FROM gradle:8.14-jdk21 AS build
+WORKDIR /src
+COPY settings.gradle.kts build.gradle.kts ./
+COPY shared/build.gradle.kts shared/
+COPY api/build.gradle.kts api/
+COPY timeline-service/build.gradle.kts timeline-service/
+COPY shared/src shared/src
+COPY timeline-service/src timeline-service/src
+RUN --mount=type=cache,target=/home/gradle/.gradle gradle :timeline-service:bootJar --no-daemon -x test \
+    && cp timeline-service/build/libs/pulse-timeline-service-*.jar /app.jar
+
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S pulse && adduser -S pulse -G pulse
+USER pulse
+WORKDIR /app
+COPY --from=build /app.jar app.jar
+EXPOSE 8081
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

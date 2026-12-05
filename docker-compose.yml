@@ -78,5 +78,29 @@ services:
       interval: 5s
       retries: 20
 
+  # Consumes post/follow events from Redpanda and maintains the Redis timelines. Run the API with
+  # PULSE_EVENTS_TRANSPORT=kafka PULSE_TIMELINE_MODE=remote so it stops fanning out itself.
+  #   docker compose --profile services up -d redpanda timeline-service
+  timeline-service:
+    profiles: ["services"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.timeline-service
+    environment:
+      PULSE_DB_URL: jdbc:postgresql://postgres:5432/pulse
+      PULSE_DB_USER: pulse
+      PULSE_DB_PASSWORD: pulse
+      PULSE_REDIS_HOST: redis
+      PULSE_KAFKA_BOOTSTRAP: redpanda:9092
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+
 volumes:
   pulse-pg:
