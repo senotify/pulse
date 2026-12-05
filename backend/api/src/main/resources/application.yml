@@ -42,6 +42,9 @@ pulse:
       enabled: ${PULSE_OUTBOX_RELAY_ENABLED:true}
       interval-ms: 500
   timeline:
+    # local (default): fan-out runs in this JVM. remote: the timeline-service does it from Kafka
+    # (also needs pulse.events.transport=kafka).
+    mode: ${PULSE_TIMELINE_MODE:local}
     # Entries kept per home timeline in Redis.
     capacity: 800
     # Authors with at least this many followers are merged at read time instead of fanned out.

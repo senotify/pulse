@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 
 /** PostgreSQL reads behind the timeline: fan-out targets, rebuilds and the pull side of hybrid fan-out. */
 @Repository
-class TimelineRepository {
+class TimelineRepository implements TimelineGraph {
 
     private final JdbcClient jdbc;
 
@@ -18,14 +18,16 @@ class TimelineRepository {
         this.jdbc = jdbc;
     }
 
-    List<Long> followerIds(long userId) {
+    @Override
+    public List<Long> followerIds(long userId) {
         return jdbc.sql("SELECT follower_id FROM follows WHERE followee_id = :u")
                 .param("u", userId)
                 .query(Long.class)
                 .list();
     }
 
-    long followerCount(long userId) {
+    @Override
+    public long followerCount(long userId) {
         return jdbc.sql("SELECT COUNT(*) FROM follows WHERE followee_id = :u")
                 .param("u", userId)
                 .query(Long.class)
@@ -73,8 +75,8 @@ class TimelineRepository {
                 .list();
     }
 
-    /** Recent top-level posts and reposts by the given authors, newest first. */
-    List<TimelineEntry> recentByAuthors(Collection<Long> authorIds, Long beforeId, int limit) {
+    @Override
+    public List<TimelineEntry> recentByAuthors(Collection<Long> authorIds, Long beforeId, int limit) {
         if (authorIds.isEmpty()) {
             return List.of();
         }

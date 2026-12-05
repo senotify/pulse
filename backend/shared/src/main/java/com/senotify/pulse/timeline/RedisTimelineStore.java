@@ -1,5 +1,6 @@
 package com.senotify.pulse.timeline;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -8,7 +9,6 @@ import java.util.Set;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
 import org.springframework.data.redis.core.script.RedisScript;
-import org.springframework.stereotype.Component;
 
 /**
  * Timelines as Redis sorted sets ({@code tl:home:{userId}}), scored by post id.
@@ -17,8 +17,7 @@ import org.springframework.stereotype.Component;
  * real post ids start at 1, so reads query scores from 1 up. The idle TTL is refreshed on reads only,
  * so fan-out to people who stopped reading never keeps their timelines alive.
  */
-@Component
-class RedisTimelineStore implements TimelineStore {
+public class RedisTimelineStore implements TimelineStore {
 
     private static final String SENTINEL = "0:0";
 
@@ -36,11 +35,13 @@ class RedisTimelineStore implements TimelineStore {
             """, Long.class);
 
     private final StringRedisTemplate redis;
-    private final TimelineProperties properties;
+    private final int capacity;
+    private final Duration idleTtl;
 
-    RedisTimelineStore(StringRedisTemplate redis, TimelineProperties properties) {
+    public RedisTimelineStore(StringRedisTemplate redis, int capacity, Duration idleTtl) {
         this.redis = redis;
-        this.properties = properties;
+        this.capacity = capacity;
+        this.idleTtl = idleTtl;
     }
 
     @Override
@@ -54,7 +55,7 @@ class RedisTimelineStore implements TimelineStore {
             return;
         }
         List<String> args = new ArrayList<>(entries.size() * 2 + 1);
-        args.add(Integer.toString(properties.capacity()));
+        args.add(Integer.toString(capacity));
         for (TimelineEntry entry : entries) {
             args.add(Long.toString(entry.postId()));
             args.add(entry.member());
@@ -68,11 +69,11 @@ class RedisTimelineStore implements TimelineStore {
         Set<TypedTuple<String>> tuples = new HashSet<>();
         tuples.add(TypedTuple.of(SENTINEL, 0.0));
         entries.stream()
-                .limit(properties.capacity())
+                .limit(capacity)
                 .forEach(e -> tuples.add(TypedTuple.of(e.member(), (double) e.postId())));
         redis.delete(key);
         redis.opsForZSet().add(key, tuples);
-        redis.expire(key, properties.idleTtl());
+        redis.expire(key, idleTtl);
     }
 
     @Override
@@ -80,7 +81,7 @@ class RedisTimelineStore implements TimelineStore {
         String key = key(userId);
         double max = beforeId == null ? Double.POSITIVE_INFINITY : beforeId - 1;
         Set<String> members = redis.opsForZSet().reverseRangeByScore(key, 1, max, 0, count);
-        redis.expire(key, properties.idleTtl());
+        redis.expire(key, idleTtl);
         if (members == null) {
             return List.of();
         }

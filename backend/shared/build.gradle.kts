@@ -19,4 +19,6 @@ dependencyManagement {
 
 dependencies {
     api("com.fasterxml.jackson.core:jackson-databind")
+    // Redis-backed timeline store shared by the API and the timeline service.
+    api("org.springframework.data:spring-data-redis")
 }

@@ -6,11 +6,11 @@ package com.senotify.pulse.timeline;
  */
 public record TimelineEntry(long postId, long authorId) {
 
-    String member() {
+    public String member() {
         return postId + ":" + authorId;
     }
 
-    static TimelineEntry parse(String member) {
+    public static TimelineEntry parse(String member) {
         int colon = member.indexOf(':');
         return new TimelineEntry(Long.parseLong(member.substring(0, colon)),
                 Long.parseLong(member.substring(colon + 1)));
