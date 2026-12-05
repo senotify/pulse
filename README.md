@@ -173,6 +173,14 @@ read:   GET /api/timeline/following
 - **Graph changes:** following someone backfills their 50 most recent posts. Unfollowing and blocking purge that author's entries. Mutes are applied at read time, so unmuting restores everything immediately.
 - **Repost dedupe:** the original and its reposts show once, as the newest copy. Muting an author also hides reposts of their posts.
 
+### Timeline service (dev only)
+
+The fan-out logic (`TimelineFanoutProcessor`) and the Redis store live in `backend/shared`, so it can run outside the monolith. `backend/timeline-service` is a small Spring Boot app that consumes `PostCreated`, `PostReposted`, `UserFollowed`, `UserUnfollowed` and `UserBlocked` from the Kafka topics `pulse.post` and `pulse.user`, and keeps the same Redis timelines the API reads. It reads the follow graph from the API's PostgreSQL and writes nothing there. Offsets are committed after each batch, a failed record is retried from where it stopped, and recent event ids are deduplicated.
+
+- `pulse.timeline.mode` (env `PULSE_TIMELINE_MODE`): `local` (default, used in production) fans out in the API JVM; `remote` turns the in-process fan-out off. `remote` only makes sense with `PULSE_EVENTS_TRANSPORT=kafka`, which also stops the other in-process handlers (see Event transport), and with the service running. Keep `pulse.timeline.*` equal in both apps.
+- Run it: `docker compose --profile services up -d redpanda timeline-service`, then start the API with `PULSE_EVENTS_TRANSPORT=kafka PULSE_TIMELINE_MODE=remote PULSE_KAFKA_BOOTSTRAP=localhost:19092`.
+- The consumer logic is unit-tested without a broker. The Kafka polling loop and the compose service have not been run against a live broker in CI. Production is unchanged: the service is not in `deploy/`.
+
 ## API
 
 Auth is a stateless HS256 bearer JWT returned by register/login. GETs work anonymously; personalised fields such as `likedByMe` are false for anonymous callers. Lists use keyset pagination: pass `nextCursor` back as `?cursor=`, with `?limit=` from 1 to 50 (default 20). Errors are RFC 9457 problem details.
