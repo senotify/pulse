@@ -39,13 +39,13 @@ class ForYouService {
     private static final Logger log = LoggerFactory.getLogger(ForYouService.class);
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private final ForYouPipeline pipeline;
+    private final RankingProvider ranking;
     private final FeedSnapshotStore snapshots;
     private final PostService posts;
     private final Timer pageLatency;
 
-    ForYouService(ForYouPipeline pipeline, FeedSnapshotStore snapshots, PostService posts, MeterRegistry meters) {
-        this.pipeline = pipeline;
+    ForYouService(RankingProvider ranking, FeedSnapshotStore snapshots, PostService posts, MeterRegistry meters) {
+        this.ranking = ranking;
         this.snapshots = snapshots;
         this.posts = posts;
         this.pageLatency = Timer.builder("pulse.foryou.page.latency")
@@ -62,12 +62,14 @@ class ForYouService {
         int size = PageParams.of(null, limit).limit();
         Cursor cursor = rawCursor == null || rawCursor.isBlank() ? new Cursor(newToken(), 0) : parse(rawCursor);
 
+        String[] modelVersion = new String[1];
         List<RankedEntry> ranked = (cursor.offset() == 0 ? Optional.<List<RankedEntry>>empty()
                 : load(viewer, cursor.token()))
                 .orElseGet(() -> {
-                    List<RankedEntry> fresh = pipeline.rank(viewer);
-                    save(viewer, cursor.token(), fresh);
-                    return fresh;
+                    Ranking fresh = ranking.rank(viewer);
+                    modelVersion[0] = fresh.modelVersion();
+                    save(viewer, cursor.token(), fresh.entries());
+                    return fresh.entries();
                 });
 
         int from = Math.min(cursor.offset(), ranked.size());
@@ -84,7 +86,7 @@ class ForYouService {
                 .toList();
 
         String next = to < ranked.size() ? cursor.token() + "." + to : null;
-        return new ForYouPage(items, next, pipeline.modelVersion());
+        return new ForYouPage(items, next, modelVersion[0] != null ? modelVersion[0] : ranking.modelVersion());
     }
 
     private Optional<List<RankedEntry>> load(long viewer, String token) {

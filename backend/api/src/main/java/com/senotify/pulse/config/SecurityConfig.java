@@ -43,6 +43,8 @@ class SecurityConfig {
                         .requestMatchers("/actuator/prometheus").access((authn, ctx) ->
                                 new AuthorizationDecision(managementPort != null
                                         && ctx.getRequest().getLocalPort() == managementPort))
+                        // Service-to-service; the controller checks pulse.recommendation.internal-token.
+                        .requestMatchers(HttpMethod.GET, "/internal/for-you").permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())

@@ -61,6 +61,14 @@ pulse:
     posts: { limit: 30, window: PT10M }        # per user
     uploads: { limit: 40, window: PT10M }      # per user
   recommendation:
+    # local (default): the For You pipeline runs in this JVM. remote: ask the recommendation service at
+    # remote.url (GET /internal/for-you), falling back to the in-process pipeline on timeout or error.
+    mode: ${PULSE_RECOMMENDATION_MODE:local}
+    remote:
+      url: ${PULSE_RECOMMENDATION_URL:http://localhost:8081}
+      timeout: PT1S
+    # Shared secret for /internal/for-you (header X-Internal-Token). Empty disables the endpoint.
+    internal-token: ${PULSE_RECOMMENDATION_TOKEN:}
     candidate-window: P3D
     trending-window: P1D
     seen-window: P7D
