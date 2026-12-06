@@ -181,6 +181,14 @@ The fan-out logic (`TimelineFanoutProcessor`) and the Redis store live in `backe
 - Run it: `docker compose --profile services up -d redpanda timeline-service`, then start the API with `PULSE_EVENTS_TRANSPORT=kafka PULSE_TIMELINE_MODE=remote PULSE_KAFKA_BOOTSTRAP=localhost:19092`.
 - The consumer logic is unit-tested without a broker. The Kafka polling loop and the compose service have not been run against a live broker in CI. Production is unchanged: the service is not in `deploy/`.
 
+### Recommendation service (dev only)
+
+The For You ranking sits behind a `RankingProvider`. By default the pipeline runs in the API JVM. `GET /internal/for-you?viewer={id}` returns the ranked entries and model version (`{"modelVersion", "entries"}`) for any instance running the same code against the same database, which is the service side.
+
+- `pulse.recommendation.mode` (env `PULSE_RECOMMENDATION_MODE`): `local` (default, used in production) or `remote`. In `remote` mode the API calls `pulse.recommendation.remote.url` (`PULSE_RECOMMENDATION_URL`) with a 1 s timeout (`remote.timeout`). A timeout, connection error, bad status or malformed body logs a warning and falls back to ranking in-process, so the feed never depends on the service. Snapshots, paging, rendering and visibility checks stay in the API.
+- `pulse.recommendation.internal-token` (`PULSE_RECOMMENDATION_TOKEN`) is the shared secret sent as `X-Internal-Token`. While it is empty the endpoint answers 404, so production exposes nothing. Never route `/internal/**` publicly.
+- This is a skeleton: there is no separate deployable yet, the "service" is the API image started with the token set.
+
 ## API
 
 Auth is a stateless HS256 bearer JWT returned by register/login. GETs work anonymously; personalised fields such as `likedByMe` are false for anonymous callers. Lists use keyset pagination: pass `nextCursor` back as `?cursor=`, with `?limit=` from 1 to 50 (default 20). Errors are RFC 9457 problem details.

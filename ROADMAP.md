@@ -53,9 +53,10 @@ tested commits. Tick the box (`- [x]`) in the same commit that finishes the item
       post and follow events from Kafka and owns the Redis timelines, reusing the fan-out logic.
       The monolith keeps in-process fan-out unless `pulse.timeline.mode=remote`. Tests for the
       consumer logic without a broker. (done 2026-12-05)
-- [ ] **recommendation-service skeleton**: extract the For You pipeline behind
+- [x] **recommendation-service skeleton**: extract the For You pipeline behind
       `GET /internal/for-you`; the monolith calls it through an HTTP client only when
-      `pulse.recommendation.mode=remote`, with a timeout and in-process fallback.
+      `pulse.recommendation.mode=remote`, with a timeout and in-process fallback. (done 2026-12-06; the service is the API image with the
+      internal token set, no separate app yet)
 - [ ] **Dev gateway**: an nginx config in the `services` compose profile routing
       `/api/timeline/**` to the services and everything else to the monolith.
 - [ ] **Tracing**: OpenTelemetry instrumentation across the monolith and services in dev, with
