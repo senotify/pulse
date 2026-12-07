@@ -1,0 +1,47 @@
+# Dev gateway (docker compose --profile services). One origin in front of the monolith and the
+# services, so the SPA and API clients can be pointed at a single port. Not used in production,
+# where the web container's nginx proxies straight to pulse-api.
+#
+# Upstreams come from the environment (see docker-compose.yml). Variables plus the Docker DNS
+# resolver mean nginx starts even when an upstream container is not running yet (502 until it is).
+
+server {
+    listen 80;
+    server_name _;
+
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    set $api_upstream      ${PULSE_GATEWAY_API};
+    set $timeline_upstream ${PULSE_GATEWAY_TIMELINE};
+    set $web_upstream      ${PULSE_GATEWAY_WEB};
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    # Request id for correlating logs across hops.
+    proxy_set_header X-Request-Id $request_id;
+    add_header X-Request-Id $request_id always;
+
+    # Service-to-service endpoints (/internal/for-you) must never be reachable through the gateway.
+    location /internal/ {
+        return 404;
+    }
+
+    # Timelines. Reads are served by the API today (timeline-service is an event consumer that
+    # keeps the Redis timelines, with no HTTP read endpoint yet). PULSE_GATEWAY_TIMELINE defaults to
+    # the API; point it at timeline-service:8081 once that service answers these paths.
+    location /api/timeline/ {
+        proxy_pass http://$timeline_upstream;
+    }
+
+    location /api/ {
+        # Profile photo uploads are up to 5 MB (nginx defaults to 1 MB).
+        client_max_body_size 6m;
+        proxy_pass http://$api_upstream;
+    }
+
+    # Everything else is the SPA.
+    location / {
+        proxy_pass http://$web_upstream;
+    }
+}

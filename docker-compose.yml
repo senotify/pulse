@@ -3,6 +3,7 @@
 #   docker compose --profile api up # ... + API on :8080 and web app on :3000
 #                                     (PULSE_API_PORT / PULSE_WEB_PORT to change)
 #   docker compose --profile services up -d   # ... + Redpanda (Kafka) on :19092
+#                                     # (and the dev gateway on :8088, PULSE_GATEWAY_PORT)
 services:
   redis:
     image: redis:7-alpine
@@ -101,6 +102,25 @@ services:
         condition: service_healthy
       redpanda:
         condition: service_healthy
+
+  # Single entry point on :8088: /api/timeline/** -> timeline upstream, /api/** -> API, /internal/**
+  # blocked, everything else -> web app. Config: gateway/nginx.conf.template.
+  #   docker compose --profile api --profile services up -d gateway
+  # Defaults target the compose containers; override PULSE_GATEWAY_* to reach an API on the host
+  # (e.g. PULSE_GATEWAY_API=host.docker.internal:8080).
+  gateway:
+    profiles: ["services"]
+    image: nginx:1.27-alpine
+    environment:
+      PULSE_GATEWAY_API: ${PULSE_GATEWAY_API:-pulse-api:8080}
+      PULSE_GATEWAY_TIMELINE: ${PULSE_GATEWAY_TIMELINE:-pulse-api:8080}
+      PULSE_GATEWAY_WEB: ${PULSE_GATEWAY_WEB:-web:80}
+    volumes:
+      - ./gateway/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${PULSE_GATEWAY_PORT:-8088}:80"
 
 volumes:
   pulse-pg:

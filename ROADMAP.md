@@ -57,8 +57,9 @@ tested commits. Tick the box (`- [x]`) in the same commit that finishes the item
       `GET /internal/for-you`; the monolith calls it through an HTTP client only when
       `pulse.recommendation.mode=remote`, with a timeout and in-process fallback. (done 2026-12-06; the service is the API image with the
       internal token set, no separate app yet)
-- [ ] **Dev gateway**: an nginx config in the `services` compose profile routing
-      `/api/timeline/**` to the services and everything else to the monolith.
+- [x] **Dev gateway**: an nginx config in the `services` compose profile routing
+      `/api/timeline/**` to the services and everything else to the monolith. (done 2026-12-07; the
+      timeline upstream defaults to the API until timeline-service has read endpoints)
 - [ ] **Tracing**: OpenTelemetry instrumentation across the monolith and services in dev, with
       trace ids in logs.
 

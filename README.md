@@ -241,6 +241,15 @@ Every event written through `OutboxWriter.append` has a JSON Schema in `contract
 
 For local experiments start Redpanda with `docker compose --profile services up -d redpanda` and run the API with `PULSE_EVENTS_TRANSPORT=kafka PULSE_KAFKA_BOOTSTRAP=localhost:19092`. The Kafka path is covered by a unit test against Kafka's `MockProducer`; it has not been run against a live broker in CI. Production compose does not set the variable, so it stays in-process.
 
+### Dev gateway
+
+`docker compose --profile api --profile services up -d gateway` starts an nginx on `:8088` (`PULSE_GATEWAY_PORT`) that puts the web app, the API and the services behind one origin (config: `gateway/nginx.conf.template`). It is dev only; production's web container keeps proxying straight to `pulse-api`.
+
+- `/api/timeline/**` goes to `PULSE_GATEWAY_TIMELINE`, `/api/**` to `PULSE_GATEWAY_API`, everything else to the web app (`PULSE_GATEWAY_WEB`).
+- `/internal/**` is answered 404 at the gateway, so the recommendation endpoint is never reachable through it.
+- Both API upstreams default to `pulse-api:8080`, because `timeline-service` only consumes events and has no read endpoint yet; point `PULSE_GATEWAY_TIMELINE` at `timeline-service:8081` once it serves those paths. To reach an API running on the host use `PULSE_GATEWAY_API=host.docker.internal:8080`.
+- Every response carries an `X-Request-Id`, also forwarded upstream.
+
 ## References
 
 - [X Recommendation Algorithm repository](https://github.com/twitter/the-algorithm), especially [`home-mixer`](https://github.com/twitter/the-algorithm/tree/main/home-mixer)
