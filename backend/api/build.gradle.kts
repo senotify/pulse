@@ -22,6 +22,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("io.micrometer:micrometer-registry-prometheus")
+    // Tracing (sampling is off unless PULSE_TRACING_SAMPLING is set): Micrometer's OTel bridge and the OTLP
+    // exporter, so traces reach any OTLP backend such as the dev Jaeger.
+    implementation("io.micrometer:micrometer-tracing-bridge-otel")
+    implementation("io.opentelemetry:opentelemetry-exporter-otlp")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5")
     implementation("org.apache.kafka:kafka-clients")
     implementation("org.flywaydb:flyway-core")

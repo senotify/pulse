@@ -17,13 +17,15 @@ class RankingProviderConfig {
     @Bean
     @Primary
     RankingProvider remoteRankingProvider(LocalRankingProvider local,
+                                          RestClient.Builder restClientBuilder,
                                           @Value("${pulse.recommendation.remote.url}") String url,
                                           @Value("${pulse.recommendation.remote.timeout:PT1S}") Duration timeout,
                                           @Value("${pulse.recommendation.internal-token:}") String token) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(timeout);
         factory.setReadTimeout(timeout);
-        RestClient client = RestClient.builder()
+        // Boot's builder carries the observation setup, so calls add a client span and a traceparent header.
+        RestClient client = restClientBuilder
                 .baseUrl(url)
                 .requestFactory(factory)
                 .build();

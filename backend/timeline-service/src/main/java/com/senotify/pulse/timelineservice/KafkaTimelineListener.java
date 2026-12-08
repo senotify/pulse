@@ -31,13 +31,16 @@ class KafkaTimelineListener implements SmartLifecycle {
 
     private final TimelineServiceProperties.Consumer config;
     private final TimelineEventConsumer consumer;
+    private final RecordTracing tracing;
     private volatile KafkaConsumer<String, String> kafka;
     private volatile boolean running;
     private Thread thread;
 
-    KafkaTimelineListener(TimelineServiceProperties.Consumer config, TimelineEventConsumer consumer) {
+    KafkaTimelineListener(TimelineServiceProperties.Consumer config, TimelineEventConsumer consumer,
+                          RecordTracing tracing) {
         this.config = config;
         this.consumer = consumer;
+        this.tracing = tracing;
     }
 
     @Override
@@ -87,7 +90,9 @@ class KafkaTimelineListener implements SmartLifecycle {
 
     private void apply(ConsumerRecord<String, String> record) {
         try {
-            consumer.accept(header(record, "event-type"), header(record, "event-id"), record.key(), record.value());
+            tracing.run("timeline apply " + header(record, "event-type"), record.headers(), () ->
+                    consumer.accept(header(record, "event-type"), header(record, "event-id"), record.key(),
+                            record.value()));
         } catch (IllegalArgumentException e) {
             log.error("Skipping malformed record {}-{}@{}", record.topic(), record.partition(), record.offset(), e);
         }

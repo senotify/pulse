@@ -32,7 +32,20 @@ pulse:
       retry-backoff: PT2S
 
 management:
+  tracing:
+    propagation:
+      produce: w3c
+      consume: w3c
+    sampling:
+      probability: ${PULSE_TRACING_SAMPLING:0.0}
+  otlp:
+    tracing:
+      endpoint: ${PULSE_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
   endpoints:
     web:
       exposure:
         include: health
+
+logging:
+  pattern:
+    level: "%5p [%X{traceId:-},%X{spanId:-}]"

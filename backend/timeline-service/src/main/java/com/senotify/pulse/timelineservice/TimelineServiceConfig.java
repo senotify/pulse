@@ -5,6 +5,9 @@ import com.senotify.pulse.timeline.RedisTimelineStore;
 import com.senotify.pulse.timeline.TimelineFanoutProcessor;
 import com.senotify.pulse.timeline.TimelineGraph;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.tracing.Tracer;
+import io.micrometer.tracing.propagation.Propagator;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,9 +35,15 @@ class TimelineServiceConfig {
     }
 
     @Bean
+    RecordTracing recordTracing(ObjectProvider<Tracer> tracer, ObjectProvider<Propagator> propagator) {
+        return new RecordTracing(tracer.getIfAvailable(), propagator.getIfAvailable());
+    }
+
+    @Bean
     @ConditionalOnProperty(name = "pulse.timeline.consumer.enabled", havingValue = "true", matchIfMissing = true)
     KafkaTimelineListener kafkaTimelineListener(TimelineServiceProperties properties,
-                                                TimelineEventConsumer consumer) {
-        return new KafkaTimelineListener(properties.consumer(), consumer);
+                                                TimelineEventConsumer consumer,
+                                                RecordTracing tracing) {
+        return new KafkaTimelineListener(properties.consumer(), consumer, tracing);
     }
 }

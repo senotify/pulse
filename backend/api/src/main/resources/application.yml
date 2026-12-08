@@ -93,9 +93,20 @@ pulse:
 logging:
   pattern:
     # Plain local logs; the prod profile switches to JSON. requestId is empty outside requests.
-    level: "%5p [%X{requestId:-}]"
+    level: "%5p [%X{requestId:-},%X{traceId:-},%X{spanId:-}]"
 
 management:
+  tracing:
+    propagation:
+      produce: w3c
+      consume: w3c
+    # Fraction of requests traced. 0 (default) records and exports nothing; trace ids are still created,
+    # so log lines carry traceId/spanId and incoming traceparent headers are honoured.
+    sampling:
+      probability: ${PULSE_TRACING_SAMPLING:0.0}
+  otlp:
+    tracing:
+      endpoint: ${PULSE_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
   # Unset by default (actuator shares the API port, where /actuator/prometheus is blocked).
   # Set PULSE_MANAGEMENT_PORT to serve metrics on a separate, unpublished port; health moves with it.
   server:
