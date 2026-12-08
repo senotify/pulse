@@ -60,8 +60,8 @@ tested commits. Tick the box (`- [x]`) in the same commit that finishes the item
 - [x] **Dev gateway**: an nginx config in the `services` compose profile routing
       `/api/timeline/**` to the services and everything else to the monolith. (done 2026-12-07; the
       timeline upstream defaults to the API until timeline-service has read endpoints)
-- [ ] **Tracing**: OpenTelemetry instrumentation across the monolith and services in dev, with
-      trace ids in logs.
+- [x] **Tracing**: OpenTelemetry instrumentation across the monolith and services in dev, with
+      trace ids in logs. (done 2026-12-08; sampling is off by default, request-to-outbox context is not stored)
 
 ## Documentation and performance
 

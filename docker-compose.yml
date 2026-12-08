@@ -3,7 +3,8 @@
 #   docker compose --profile api up # ... + API on :8080 and web app on :3000
 #                                     (PULSE_API_PORT / PULSE_WEB_PORT to change)
 #   docker compose --profile services up -d   # ... + Redpanda (Kafka) on :19092
-#                                     # (and the dev gateway on :8088, PULSE_GATEWAY_PORT)
+#                                     # (and the dev gateway on :8088, PULSE_GATEWAY_PORT, and
+#                                     # Jaeger on :16686 for traces)
 services:
   redis:
     image: redis:7-alpine
@@ -93,6 +94,8 @@ services:
       PULSE_DB_PASSWORD: pulse
       PULSE_REDIS_HOST: redis
       PULSE_KAFKA_BOOTSTRAP: redpanda:9092
+      PULSE_TRACING_SAMPLING: ${PULSE_TRACING_SAMPLING:-1.0}
+      PULSE_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     ports:
       - "8081:8081"
     depends_on:
@@ -102,6 +105,19 @@ services:
         condition: service_healthy
       redpanda:
         condition: service_healthy
+
+  # Trace UI on http://localhost:16686 (OTLP/HTTP in on :4318). The timeline service samples every
+  # record here by default; for the API run it with PULSE_TRACING_SAMPLING=1.0 and
+  # PULSE_OTLP_ENDPOINT=http://localhost:4318/v1/traces (or add them to the api service).
+  #   docker compose --profile services up -d jaeger
+  jaeger:
+    profiles: ["services"]
+    image: jaegertracing/all-in-one:1.65.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4318:4318"
 
   # Single entry point on :8088: /api/timeline/** -> timeline upstream, /api/** -> API, /internal/**
   # blocked, everything else -> web app. Config: gateway/nginx.conf.template.
